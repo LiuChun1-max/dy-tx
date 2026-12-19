@@ -1,0 +1,17 @@
+﻿<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>月光初雪 · 特效预览</title>
+<style>
+body{margin:0;background:#0c1224;color:#fef3cf;font:15px system-ui;display:grid;place-content:center;min-height:100dvh}main{width:min(92vw,45dvh,480px)}header,footer{display:flex;align-items:center;justify-content:space-between;margin:12px 0}strong{font-size:21px;letter-spacing:3px}small{color:#b4c5e2}canvas{display:block;width:100%;border-radius:18px;background:linear-gradient(#18274a,#546797 50%,#f8bcad 85%,#726a8d)}button,label{background:#223050;padding:9px 15px;border:0;color:white;font:inherit;border-radius:24px;cursor:pointer}button:hover,label:hover{background:#384a71}
+</style><main><header><strong>月光初雪</strong><small>9 ∶ 16　/　4 秒循环</small></header><canvas width="576" height="1024"></canvas><footer><label>选本地照片<input type="file" accept="image/*" hidden></label><button id="reset">恢复背景</button><button id="play">暂停</button></footer></main>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d');let bg,playing=true,elapsed=0,prev=0;
+async function load(src){const img=new Image();img.src=src;await img.decode();return img}
+const frames=Array.from({length:48},(_,i)=>load(`assets/snow/snow_${String(i).padStart(3,'0')}.png`));
+Promise.all([load('assets/moon.png'),...frames]).then(([moon,...snow])=>{
+ function tick(t){if(playing&&prev)elapsed+=t-prev;prev=t;ctx.clearRect(0,0,576,1024);
+ if(bg){let scale=Math.max(576/bg.width,1024/bg.height),w=bg.width*scale,h=bg.height*scale;ctx.drawImage(bg,(576-w)/2,(1024-h)/2,w,h)}
+ ctx.drawImage(moon,0,0);ctx.drawImage(snow[Math.floor(elapsed*.012)%48],0,0);requestAnimationFrame(tick)}requestAnimationFrame(tick)
+});
+document.querySelector('input').onchange=async e=>{const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file);try{bg=await load(url)}finally{URL.revokeObjectURL(url);e.target.value=''}};
+document.querySelector('#reset').onclick=()=>bg=null;document.querySelector('#play').onclick=e=>{playing=!playing;e.target.textContent=playing?'暂停':'播放'};
+</script></html>
+
